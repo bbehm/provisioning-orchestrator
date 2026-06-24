@@ -41,9 +41,14 @@ export class ProvisioningService {
   async create(
     dto: CreateProvisioningRequestDto,
   ): Promise<ProvisioningRequest> {
+    // TODO: Add idempotency protection - check for existing requests with same parameters
+    // to prevent duplicate provisioning. Consider using an idempotency key (client-provided
+    // or hash of team+env+gpuType+count) and database unique constraint.
     const request = this.requestRepo.create(dto);
     const saved = await this.requestRepo.save(request);
 
+    // TODO: Use database transaction to ensure atomicity - if queue.add fails,
+    // rollback the database save to prevent orphaned PENDING requests.
     try {
       await this.provisioningQueue.add('provision', { requestId: saved.id });
     } catch (error) {
@@ -103,8 +108,12 @@ export class ProvisioningService {
       });
 
       // Poll for completion
+      // TODO: Make polling parameters (max attempts, timeout) configurable per request
+      // or based on GPU type, as different resources may have different provisioning times.
       await this.pollUntilReady(requestId, result.externalId);
     } catch (error) {
+      // TODO: Implement partial failure handling - if provisioning multiple GPUs and some
+      // succeed, decide whether to keep partial resources or clean up everything.
       const failureReason =
         error instanceof ProvisioningError
           ? error.message
@@ -133,6 +142,9 @@ export class ProvisioningService {
     externalId: string,
     maxAttempts = 10,
   ): Promise<void> {
+    // TODO: Implement exponential backoff instead of fixed 1s delay.
+    // TODO: Make maxAttempts and timeout configurable.
+    // Current 10 attempts × 1s = 10s max may be insufficient for real infrastructure.
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       const status = await this.gpuInstancesProvider.getStatus(externalId);
 
@@ -146,9 +158,12 @@ export class ProvisioningService {
       }
 
       if (status.status === 'failed') {
+        // TODO: Add resource cleanup mechanism - deprovision any partially created resources
+        // to avoid orphaned infrastructure.
         throw new GpuProviderError(requestId, externalId);
       }
 
+      // TODO: Replace fixed delay with exponential backoff calculation
       await new Promise((resolve) => setTimeout(resolve, 1000));
     }
 

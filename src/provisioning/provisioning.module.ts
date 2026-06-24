@@ -9,6 +9,9 @@ import { GpuInstancesModule } from '../gpu-instances/gpu-instances.module.js';
 @Module({
   imports: [
     TypeOrmModule.forFeature([ProvisioningRequest]),
+    // TODO: Add retry configuration with exponential backoff to handle transient failures.
+    // Configure attempts, backoff strategy, and job retention policies.
+    // Example: { attempts: 3, backoff: { type: 'exponential', delay: 2000 } }
     BullModule.registerQueue({ name: 'provisioning' }),
     GpuInstancesModule,
   ],
