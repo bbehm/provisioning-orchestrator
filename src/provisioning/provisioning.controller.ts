@@ -67,4 +67,7 @@ export class ProvisioningController {
     }
     return request;
   }
+
+  // TODO: Add DELETE endpoint to support request cancellation.
+  // Should remove job from queue if QUEUED, or mark for cancellation if PROVISIONING.
 }

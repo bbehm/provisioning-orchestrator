@@ -44,6 +44,9 @@ export class ProvisioningRequest {
   @Column({ type: 'text', name: 'failure_reason', nullable: true })
   failureReason!: string | null;
 
+  // TODO: Add idempotency key field with unique constraint to prevent duplicate requests.
+  // TODO: Add field to track partial provisioning success (e.g., provisionedCount vs requested count).
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 

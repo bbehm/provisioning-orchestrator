@@ -26,6 +26,7 @@ export class ErrorReporterService {
 
     // TODO: Send to third-party error tracking service (e.g. Sentry)
     // Sentry.captureException(error, { extra: context });
+    // TODO: Add structured logging format (JSON) with correlation IDs for better traceability
 
     this.logger.error(`[ErrorReporter] ${message}`, stack);
 

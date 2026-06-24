@@ -24,6 +24,7 @@ import { ErrorsModule } from './errors/errors.module.js';
         database: config.get<string>('DB_NAME', 'provisioning'),
         autoLoadEntities: true,
         synchronize: true, // dev only
+        // TODO: Add retry logic for transient database connection failures
       }),
     }),
     BullModule.forRootAsync({
